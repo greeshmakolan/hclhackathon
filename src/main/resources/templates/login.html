@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Login</title>
+    <script>
+        async function login() {
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const role = document.getElementById("role").value;
+
+            const response = await fetch("/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password, role })
+            });
+
+            const result = await response.text();
+            alert(result);
+        }
+    </script>
+</head>
+
+<body>
+    <h2>Login</h2>
+    <form action="/auth/login" method="post">
+        <label>Role:</label>
+        <select name="role">
+            <option value="USER">User</option>
+            <option value="RESTAURANT">Restaurant</option>
+        </select><br><br>
+
+        <label>Email:</label>
+        <input type="email" name="email"><br><br>
+
+        <label>Password:</label>
+        <input type="password" name="password"><br><br>
+
+        <button type="submit">Login</button>
+    </form>
+</body>
+
+</html>

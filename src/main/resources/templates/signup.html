@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Signup</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .restaurant-fields {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Signup</h2>
+        <form id="signupForm">
+            <select id="role" onchange="toggleFields()">
+                <option value="USER">User</option>
+                <option value="RESTAURANT">Restaurant</option>
+            </select>
+
+            <!-- Common fields -->
+            <input type="email" id="email" placeholder="Email" required>
+            <input type="text" id="phone" placeholder="Phone" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <input type="text" id="otpCode" placeholder="Enter OTP">
+
+            <!-- User fields -->
+            <div id="userFields">
+                <input type="text" id="fullName" placeholder="Full Name">
+                <input type="text" id="city" placeholder="City">
+                <input type="text" id="pincode" placeholder="Pincode">
+            </div>
+
+            <!-- Restaurant fields -->
+            <div class="restaurant-fields" id="restaurantFields">
+                <input type="text" id="restaurantName" placeholder="Restaurant Name">
+                <input type="text" id="ownerName" placeholder="Owner Name">
+                <input type="text" id="addressLine" placeholder="Address Line">
+                <input type="text" id="cityR" placeholder="City">
+                <input type="text" id="area" placeholder="Area">
+                <input type="text" id="pincodeR" placeholder="Pincode">
+                <input type="text" id="cuisineType" placeholder="Cuisine Type">
+                <input type="time" id="openTime" placeholder="Open Time">
+                <input type="time" id="closeTime" placeholder="Close Time">
+            </div>
+
+            <button type="button" onclick="generateOtp()">Generate OTP</button>
+            <button type="button" onclick="signup()">Signup</button>
+        </form>
+        <div id="message" style="color:red; margin-top:10px;"></div>
+    </div>
+
+    <script>
+        const BASE_URL = "/auth";
+
+        function toggleFields() {
+            const role = document.getElementById("role").value;
+            if (role === "USER") {
+                document.getElementById("userFields").style.display = "block";
+                document.getElementById("restaurantFields").style.display = "none";
+            } else {
+                document.getElementById("userFields").style.display = "none";
+                document.getElementById("restaurantFields").style.display = "block";
+            }
+        }
+
+        function generateOtp() {
+            const role = document.getElementById("role").value;
+            const email = document.getElementById("email").value;
+            let name, phone;
+            if (role === "USER") {
+                name = document.getElementById("fullName").value;
+                phone = document.getElementById("phone").value;
+            } else {
+                name = document.getElementById("ownerName").value;
+                phone = document.getElementById("phone").value;
+            }
+            if (!email || !name || !phone) return alert("Fill all required fields before OTP");
+
+            fetch(`${BASE_URL}/generate-otp`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, fullName: name, phone })
+            })
+                .then(res => res.text())
+                .then(data => document.getElementById("message").innerText = data)
+                .catch(err => console.error(err));
+        }
+
+        function signup() {
+            const role = document.getElementById("role").value;
+            const email = document.getElementById("email").value;
+            const phone = document.getElementById("phone").value;
+            const password = document.getElementById("password").value;
+            const otpCode = document.getElementById("otpCode").value;
+
+            if (!otpCode) return alert("Enter OTP");
+
+            let data = { email, phone, password, role, otpCode };
+
+            if (role === "USER") {
+                data.fullName = document.getElementById("fullName").value;
+                data.city = document.getElementById("city").value;
+                data.pincode = document.getElementById("pincode").value;
+            } else {
+                data.restaurantName = document.getElementById("restaurantName").value;
+                data.ownerName = document.getElementById("ownerName").value;
+                data.addressLine = document.getElementById("addressLine").value;
+                data.city = document.getElementById("cityR").value;
+                data.area = document.getElementById("area").value;
+                data.pincode = document.getElementById("pincodeR").value;
+                data.cuisineType = document.getElementById("cuisineType").value;
+                data.openTime = document.getElementById("openTime").value;
+                data.closeTime = document.getElementById("closeTime").value;
+            }
+
+            fetch(`${BASE_URL}/signup`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            })
+                .then(res => res.text())
+                .then(data => document.getElementById("message").innerText = data)
+                .catch(err => console.error(err));
+        }
+
+        // Initialize
+        toggleFields();
+    </script>
+</body>
+
+</html>

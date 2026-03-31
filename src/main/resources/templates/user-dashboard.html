@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>User Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 80px 0 80px;
+        }
+
+        .container {
+            width: 80%;
+            margin: 20px auto;
+        }
+
+        .restaurant-card {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            text-decoration: none;
+            border-radius: 4px;
+            color: #fff;
+        }
+
+        .btn-view-menu {
+            background-color: #007bff;
+        }
+
+        .btn-view-menu:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-cart {
+            background-color: #28a745;
+        }
+
+        .btn-cart:hover {
+            background-color: #1e7e34;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h2>Welcome, <span th:text="${userName}">User</span></h2>
+        <a href="/cart" class="btn btn-cart">View Cart</a>
+    </div>
+
+    <div class="container">
+        <h3>Available Restaurants</h3>
+
+        <div th:if="${#lists.isEmpty(restaurants)}">
+            <p>No restaurants available currently.</p>
+        </div>
+
+        <div th:each="restaurant : ${restaurants}" class="restaurant-card">
+            <h3 th:text="${restaurant.restaurantName}">Restaurant Name</h3>
+            <p><strong>Owner:</strong> <span th:text="${restaurant.ownerName}">Owner Name</span></p>
+            <p><strong>Email:</strong> <span th:text="${restaurant.email}">email@example.com</span></p>
+            <p><strong>Cuisine:</strong> <span th:text="${restaurant.cuisineType}">Cuisine Type</span></p>
+            <a th:href="@{/restaurant/{id}(id=${restaurant.id}, userId=${user.id})}">View Menu</a>
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+
+<body>
+
+    <h2>Enter OTP</h2>
+
+    <input type="email" id="email" placeholder="Email"><br><br>
+    <input type="text" id="otp" placeholder="OTP"><br><br>
+
+    <button onclick="verify()">Verify OTP</button>
+
+    <script>
+        function verify() {
+            fetch('/auth/verify-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: document.getElementById("email").value,
+                    otpCode: document.getElementById("otp").value
+                })
+            })
+                .then(res => res.text())
+                .then(data => alert(data));
+        }
+    </script>
+
+</body>
+
+</html>

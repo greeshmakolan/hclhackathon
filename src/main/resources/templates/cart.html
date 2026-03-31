@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Your Cart</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 80%;
+            margin: 20px auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            text-align: left;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            text-decoration: none;
+            border-radius: 4px;
+            color: #fff;
+        }
+
+        .btn-checkout {
+            background-color: #007bff;
+        }
+
+        .btn-checkout:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2 th:text="'Cart for ' + ${userName}">Your Cart</h2>
+
+        <!-- Empty cart message -->
+        <div th:if="${#lists.isEmpty(cartItems)}">
+            <p>Your cart is empty.</p>
+        </div>
+
+        <!-- Cart table -->
+        <div th:if="${!#lists.isEmpty(cartItems)}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Restaurant</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${cartItems}">
+                        <td th:text="${item.menuItem.itemName}">Item Name</td>
+                        <td th:text="${item.menuItem.restaurant.restaurantName}">Restaurant</td>
+                        <td>₹<span th:text="${item.menuItem.price}">0.00</span></td>
+                        <td>
+                            <form th:action="@{/auth/cart/decrease}" method="post" style="display:inline">
+                                <input type="hidden" name="cartItemId" th:value="${item.id}" />
+                                <input type="hidden" name="userId" th:value="${userId}" />
+                                <button type="submit">-</button>
+                            </form>
+                            <span th:text="${item.quantity}">1</span>
+                            <form th:action="@{/auth/cart/increase}" method="post" style="display:inline">
+                                <input type="hidden" name="cartItemId" th:value="${item.id}" />
+                                <input type="hidden" name="userId" th:value="${userId}" />
+                                <button type="submit">+</button>
+                            </form>
+                        </td>
+                        <td>₹<span th:text="${item.menuItem.price * item.quantity}">0.00</span></td>
+                        <td>
+                            <form th:action="@{/auth/cart/remove}" method="post">
+                                <input type="hidden" name="cartItemId" th:value="${item.id}" />
+                                <input type="hidden" name="userId" th:value="${userId}" />
+                                <button type="submit">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>
+                <strong>Total: ₹</strong>
+                <span th:text="${total}">0.00</span>
+            </p>
+
+            <a href="/checkout" class="btn btn-checkout">Checkout</a>
+        </div>
+    </div>
+</body>
+
+</html>
